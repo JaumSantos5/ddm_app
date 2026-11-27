@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 
 import 'login_screen.dart';
 import 'pedidos_screen.dart';
+import 'banco_service.dart';
+import 'produto_model.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -13,6 +15,9 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  BancoService banco = BancoService();
+  List<ProdutoModel> produtos = [];
+
   int paginaAtual = 0;
   late PageController controlador;
   late Timer temporizador;
@@ -20,6 +25,8 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
+
+    carregarProdutos();
 
     controlador = PageController();
 
@@ -40,6 +47,18 @@ class _HomeScreenState extends State<HomeScreen> {
     temporizador.cancel();
     controlador.dispose();
     super.dispose();
+  }
+
+  Future<void> carregarProdutos() async {
+    try {
+      produtos = await banco.listaProdutos();
+
+      debugPrint('Produtos encontrados: ${produtos.length}');
+
+      setState(() {});
+    } catch (error) {
+      debugPrint('Erro ao carregar produtos: $error');
+    }
   }
 
   @override
@@ -252,138 +271,67 @@ class _HomeScreenState extends State<HomeScreen> {
             SizedBox(height: 30),
 
             // Produtos
+            // Produtos
             Text(
               'Nossas massas',
               style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
             ),
+
             SizedBox(height: 15),
-            Container(
-              color: Colors.white,
-              padding: EdgeInsets.all(10),
-              child: Row(
-                children: [
-                  Image.asset(
-                    'images/espaguete.jpg',
-                    width: 100,
-                    height: 100,
-                    fit: BoxFit.cover,
+
+            Column(
+              children: produtos.map((produto) {
+                return Container(
+                  color: Colors.white,
+                  padding: EdgeInsets.all(10),
+                  margin: EdgeInsets.only(bottom: 12),
+
+                  child: Row(
+                    children: [
+                      Image.asset(
+                        produto.imagem,
+                        width: 100,
+                        height: 100,
+                        fit: BoxFit.contain,
+                      ),
+
+                      SizedBox(width: 12),
+
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              produto.nome,
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+
+                            SizedBox(height: 5),
+
+                            Text(
+                              produto.descricao,
+                              style: TextStyle(fontSize: 12),
+                            ),
+
+                            SizedBox(height: 10),
+
+                            Text(
+                              'R\$ ${produto.preco.toStringAsFixed(2).replaceAll(".", ",")}',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
-                  SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Espaguete',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        SizedBox(height: 5),
-                        Text(
-                          'Molho de tomate e queijo.',
-                          style: TextStyle(fontSize: 12),
-                        ),
-                        SizedBox(height: 10),
-                        Text(
-                          'R\$ 29,90',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            SizedBox(height: 12),
-            Container(
-              color: Colors.white,
-              padding: EdgeInsets.all(10),
-              child: Row(
-                children: [
-                  Image.asset(
-                    'images/panne-alfredo.jpg',
-                    width: 100,
-                    height: 100,
-                    fit: BoxFit.cover,
-                  ),
-                  SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Penne Alfredo',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        SizedBox(height: 5),
-                        Text(
-                          'Molho branco e parmesao.',
-                          style: TextStyle(fontSize: 12),
-                        ),
-                        SizedBox(height: 10),
-                        Text(
-                          'R\$ 34,90',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            SizedBox(height: 12),
-            Container(
-              color: Colors.white,
-              padding: EdgeInsets.all(10),
-              child: Row(
-                children: [
-                  Image.asset(
-                    'images/espaguete.jpg',
-                    width: 100,
-                    height: 100,
-                    fit: BoxFit.cover,
-                  ),
-                  SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Bolonhesa',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        SizedBox(height: 5),
-                        Text(
-                          'Massa com molho de carne.',
-                          style: TextStyle(fontSize: 12),
-                        ),
-                        SizedBox(height: 10),
-                        Text(
-                          'R\$ 35,90',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
+                );
+              }).toList(),
             ),
           ],
         ),
